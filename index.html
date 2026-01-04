@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSI Geophysical SOP - Interactive Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .tab {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            background: #ecf0f1;
+            color: #34495e;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: #2980b9;
+            color: white;
+        }
+
+        .content-panel {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .content-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .method-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+
+        .method-card h3 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .method-card h4 {
+            color: #34495e;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .method-card ul {
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .method-card li {
+            margin-bottom: 0.3rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .info-box {
+            background: #ecf0f1;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid #bdc3c7;
+        }
+
+        .info-box h4 {
+            color: #2c3e50;
+            margin-bottom: 0.8rem;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .highlight-box {
+            background: #e8f4f8;
+            border: 1px solid #3498db;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .warning-box {
+            background: #ffeaa7;
+            border: 1px solid #fdcb6e;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .accordion {
+            margin: 1rem 0;
+        }
+
+        .accordion-item {
+            background: white;
+            margin-bottom: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            padding: 1rem 1.5rem;
+            background: #f8f9fa;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .accordion-header:hover {
+            background: #ecf0f1;
+        }
+
+        .accordion-content {
+            padding: 0 1.5rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s;
+        }
+
+        .accordion-item.active .accordion-content {
+            max-height: 2000px;
+            padding: 1rem 1.5rem;
+        }
+
+        .accordion-item.active .accordion-header {
+            background: #3498db;
+            color: white;
+        }
+
+        .quick-nav {
+            position: fixed;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .quick-nav h4 {
+            margin-bottom: 0.8rem;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+
+        .quick-nav a {
+            display: block;
+            padding: 0.4rem 0;
+            color: #3498db;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s;
+        }
+
+        .quick-nav a:hover {
+            color: #2980b9;
+        }
+
+        @media (max-width: 1200px) {
+            .quick-nav {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        .flow-chart {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .flow-item {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            margin: 0.5rem;
+            position: relative;
+        }
+
+        .flow-arrow {
+            content: "→";
+            font-size: 1.5rem;
+            color: #34495e;
+            margin: 0 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>GSI Geophysical Standard Operating Procedures</h1>
+        <p>Interactive Dashboard for Geophysical Mapping and Mineral Exploration</p>
+    </div>
+
+    <div class="search-container">
+        <input type="text" class="search-box" id="searchBox" placeholder="Search for methods, procedures, or keywords...">
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('overview')">Overview</button>
+            <button class="tab" onclick="showTab('gravity')">Gravity Method</button>
+            <button class="tab" onclick="showTab('magnetic')">Magnetic Method</button>
+            <button class="tab" onclick="showTab('electrical')">Electrical Methods</button>
+            <button class="tab" onclick="showTab('electromagnetic')">EM Methods</button>
+            <button class="tab" onclick="showTab('seismic')">Seismic Methods</button>
+            <button class="tab" onclick="showTab('logging')">Geophysical Logging</button>
+            <button class="tab" onclick="showTab('planning')">Survey Planning</button>
+            <button class="tab" onclick="showTab('calibration')">Calibration</button>
+        </div>
+
+        <div class="quick-nav">
+            <h4>Quick Links</h4>
+            <a href="#" onclick="showTab('overview')">Overview</a>
+            <a href="#" onclick="showTab('gravity')">Gravity</a>
+            <a href="#" onclick="showTab('magnetic')">Magnetic</a>
+            <a href="#" onclick="showTab('electrical')">Electrical</a>
+            <a href="#" onclick="showTab('electromagnetic')">EM</a>
+            <a href="#" onclick="showTab('seismic')">Seismic</a>
+            <a href="#" onclick="showTab('logging')">Logging</a>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overview" class="content-panel active">
+            <h2>Quality Assessment & Management Overview</h2>
+            
+            <div class="highlight-box">
+                <h3>Main Objectives</h3>
+                <ul>
+                    <li>Standardize procedures & bring uniformity in all aspects of mineral investigations</li>
+                    <li>Planning surveys effectively</li>
+                    <li>Data generation and reduction</li>
+                    <li>Data processing and visualization</li>
+                    <li>Standardized data reporting formats</li>
+                </ul>
+            </div>
+
+            <div class="flow-chart">
+                <h3>Geophysical Investigation Workflow</h3>
+                <div class="flow-item">Pre-field Operations</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-item">Field Operations</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-item">Data Processing</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-item">Interpretation & Reporting</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>6</h3>
+                    <p>Major Geophysical Methods</p>
+                </div>
+                <div class="stat-card">
+                    <h3>3</h3>
+                    <p>Survey Stages</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Multiple</h3>
+                    <p>Data Formats</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Integrated</h3>
+                    <p>Approach</p>
+                </div>
+            </div>
+
+            <div class="method-card">
+                <h3>Pre-field Operations Requirements</h3>
+                <ul>
+                    <li>Literature consultation (geology, photo geology, remote sensing data)</li>
+                    <li>Review of airborne and ground geophysical data</li>
+                    <li>Collection of data from other organizations</li>
+                    <li>Feasibility studies and reconnaissance surveys</li>
+                    <li>Rock sample collection for physical property measurements</li>
+                    <li>Scale of mapping and data density determination</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Gravity Method Tab -->
+        <div id="gravity" class="content-panel">
+            <h2>Gravity Method</h2>
+            
+            <div class="method-card">
+                <h3>Overview</h3>
+                <p>One of the most important geophysical methods in mineral prospecting, deployed at regional, semi-regional/semi-detailed, and detailed stages. Particularly effective for chromite deposits with high density contrast.</p>
+                
+                <h4>Key Points:</h4>
+                <ul>
+                    <li>Measures variations of 10⁻⁷ to 10⁻⁸ times Earth's gravity field</li>
+                    <li>Variations from geological formations: fraction of mGal to tens of mGal</li>
+                    <li>Modern gravimeters (CG-3, CG-5) can record variations of 0.005-0.001 mGal</li>
+                </ul>
+            </div>
+
+            <div class="highlight-box">
+                <h3>Survey Precautions</h3>
+                <ol>
+                    <li>Verify station ID and traverse ID with ground marks</li>
+                    <li>Ensure firm ground and stable tripod placement</li>
+                    <li>Adjust longitudinal and transverse levels properly</li>
+                    <li>Maintain levels during measurement</li>
+                    <li>Avoid measurements on man-made objects</li>
+                    <li>Set recording time: 60s or 120s based on objective</li>
+                    <li>Minimize standard deviation</li>
+                    <li>Verify readings to third decimal</li>
+                    <li>Place leveling staff exactly where gravimeter was positioned</li>
+                </ol>
+            </div>
+
+            <div class="table-responsive">
+                <h3>Typical Survey Design - Gravity Method</h3>
+                <table>
+                    <tr>
+                        <th>Survey Stage</th>
+                        <th>Scale</th>
+                        <th>Station Interval</th>
+                        <th>Traverse Interval</th>
+                        <th>Area (sq.km)</th>
+                        <th>Target (line.km)</th>
+                    </tr>
+                    <tr>
+                        <td>Stage I (Regional)</td>
+                        <td>1:50,000 to 1:2,50,000</td>
+                        <td>1 km</td>
+                        <td>Random</td>
+                        <td>2200</td>
+                        <td>Not definable</td>
+                    </tr>
+                    <tr>
+                        <td>Stage II.a (Semi-Regional)</td>
+                        <td>1:25,000 to 1:10,000</td>
+                        <td>100-200 m</td>
+                        <td>Random/Grid</td>
+                        <td>10-100</td>
+                        <td>500</td>
+                    </tr>
+                    <tr>
+                        <td>Stage II.b (Semi-detailed)</td>
+                        <td>1:10,000 to 1:5,000</td>
+                        <td>50-100 m</td>
+                        <td>Grid (100-200m)</td>
+                        <td>5-10</td>
+                        <td>100-200</td>
+                    </tr>
+                    <tr>
+                        <td>Stage III (Detailed)</td>
+                        <td>1:2000 to 1:1000</td>
+                        <td>5-20 m</td>
+                        <td>20-100 m</td>
+                        <td>1-5</td>
+                        <td>50-100</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-box">
+                    <h4>Calibration - CG-3/CG-5 Gravimeter</h4>
+                    <ul>
+                        <li>4-hour warm-up period required</li>
+                        <li>48-hour stabilization period</li>
+                        <li>Temperature compensation: -1.0 to +1.0</li>
+                        <li>Drift measurement over 24 hours</li>
+                    </ul>
+                </div>
+                <div class="info-box">
+                    <h4>Data Processing Steps</h4>
+                    <ul>
+                        <li>Diurnal correction</li>
+                        <li>IGRF correction</li>
+                        <li>Terrain effect correction</li>
+                        <li>Free air/Bouguer corrections</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Magnetic Method Tab -->
+        <div id="magnetic" class="content-panel">
+            <h2>Magnetic Method</h2>
+            
+            <div class="method-card">
+                <h3>Overview</h3>
+                <p>Measures magnetic field produced by causative sources after correction for Earth's magnetic field. Essential for structural feature delineation and direct location of ferrous ores.</p>
+                
+                <h4>Applications:</h4>
+                <ul>
+                    <li>Detection of magnetite, ilmenite, and hematite deposits</li>
+                    <li>Mapping structural controls</li>
+                    <li>Location of altered zones with magnetic contrast</li>
+                    <li>Associated minerals: pyrrhotite, chromium, and manganese ores</li>
+                </ul>
+            </div>
+
+            <div class="warning-box">
+                <h3>Important Considerations</h3>
+                <ul>
+                    <li>Magnetic field inversely proportional to cube of distance</li>
+                    <li>Stations must be closer apart than in gravity surveys</li>
+                    <li>Minimum 4 observational points required to define anomaly</li>
+                    <li>Expected anomalies for non-metallic minerals: 5-50 nT</li>
+                </ul>
+            </div>
+
+            <div class="table-responsive">
+                <h3>Typical Magnetic Survey Design</h3>
+                <table>
+                    <tr>
+                        <th>Survey Stage</th>
+                        <th>Scale</th>
+                        <th>Station Interval</th>
+                        <th>Traverse Interval</th>
+                        <th>Area (sq.km)</th>
+                        <th>Remarks</th>
+                    </tr>
+                    <tr>
+                        <td>Stage I (Regional)</td>
+                        <td>1:50,000 to 1:2,50,000</td>
+                        <td>1 km</td>
+                        <td>Random</td>
+                        <td>2200</td>
+                        <td>GP-Mapping Projects</td>
+                    </tr>
+                    <tr>
+                        <td>Stage II.a (Semi-Regional)</td>
+                        <td>1:25,000 to 1:10,000</td>
+                        <td>100 m</td>
+                        <td>Random/Grid</td>
+                        <td>10-100</td>
+                        <td>KCR & Sedimentary deposits</td>
+                    </tr>
+                    <tr>
+                        <td>Stage II.b (Semi-detailed)</td>
+                        <td>1:10,000 to 1:5,000</td>
+                        <td>50 m</td>
+                        <td>Grid (100-200m)</td>
+                        <td>5-10</td>
+                        <td>GPS or Theodolite positioning</td>
+                    </tr>
+                    <tr>
+                        <td>Stage III (Detailed)</td>
+                        <td>1:2000 to 1:1000</td>
+                        <td>5-10 m</td>
+                        <td>20-100 m</td>
+                        <td>1-5</td>
+                        <td>Direct target location</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-box">
+                    <h4>Data Reduction</h4>
+                    <ul>
+                        <li>Diurnal variation correction</li>
+                        <li>IGRF correction (updated every 5 years)</li>
+                        <li>Record diurnal variations continuously (6 AM - 6 PM)</li>
+                        <li>Seasonal variation considerations</li>
+                    </ul>
+                </div>
+                <div class="info-box">
+                    <h4>Calibration Requirements</h4>
+                    <ul>
+                        <li>Factory calibrated on Orangeville line (Toronto)</li>
+                        <li>Temperature compensation checks</li>
+                        <li>Tilt correction adjustments</li>
+                        <li>Base level correction for diurnal variations</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Electrical Methods Tab -->
+        <div id="electrical" class="content-panel">
+            <h2>Electrical Methods</h2>
+            
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <h3>Self Potential (SP) Method</h3>
+                        <span>+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <p>Simplest electrical technique for base metals (Cu, Pb, Zn) and graphite exploration. Effective near water table.</p>
+                        <h4>Data Acquisition:</h4>
+                        <ul>
+                            <li>Station interval: 10m or less</li>
+                            <li>Non-polarising electrodes (porous pots) required</li>
+                            <li>Base pot in non-anomalous zone</li>
+                            <li>Water pits 1 hour before survey</li>
+                            <li>Coverage: 2-3 line km/day in favorable conditions</li>
+                        </ul>
+                        <h4>Typical Anomalies:</h4>
+                        <ul>
+                            <li>Range: 10 mV to hundreds of mV</li>
+                            <li>Negative anomalies over conductive mineralized zones</li>
+                            <li>Positive anomalies over resistive bedrock portions</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <h3>Induced Polarisation (IP) Method</h3>
+                        <span>+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <p>Only method that can directly detect disseminated sulphide mineralisation. Based on electrochemical phenomenon of over-voltage.</p>
+                        <h4>Array Configurations:</h4>
+                        <ol>
+                            <li>Wenner Array</li>
+                            <li>Dipole-Dipole Array</li>
+                            <li>Gradient Array</li>
+                            <li>Pole-Dipole Array (3-Electrode)</li>
+                            <li>Pole-Pole Array (2-Electrode)</li>
+                            <li>Half Schlumberger Array</li>
+                        </ol>
+                        <h4>Applications:</h4>
+                        <ul>
+                            <li>All naturally occurring sulphides of metallic luster</li>
+                            <li>Some oxides and graphite</li>
+                            <li>Effective even for low concentration, discrete particles</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <h3>Resistivity Method</h3>
+                        <span>+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <p>Based on electrical property differences of geologic materials. Used for both profiling and sounding.</p>
+                        <h4>Key Principles:</h4>
+                        <ul>
+                            <li>Ohm's Law: V = IR</li>
+                            <li>Apparent resistivity = bulk average of all influencing materials</li>
+                            <li>Depth penetration ≈ half current electrode distance</li>
+                        </ul>
+                        <h4>Common Arrays:</h4>
+                        <ul>
+                            <li>Wenner: K = 2πa</li>
+                            <li>Schlumberger: K = π(a²-b²)/2b</li>
+                            <li>Dipole-dipole: K = π(n+1)(n+2)a</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <h3>Resistivity Factors</h3>
+                <p>Resistivity is reduced by:</p>
+                <ul>
+                    <li>Increasing porosity</li>
+                    <li>Increasing ion content of groundwater</li>
+                    <li>Increasing clay content</li>
+                    <li>Decreasing grain size</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Electromagnetic Methods Tab -->
+        <div id="electromagnetic" class="content-panel">
+            <h2>Electromagnetic Methods</h2>
+            
+            <div class="method-card">
+                <h3>EM-34 Method Overview</h3>
+                <p>Two-man portable electromagnetic conductivity meter using variable inter-coil spacings for different depths of exploration.</p>
+                
+                <h4>Technical Specifications:</h4>
+                <ul>
+                    <li>Inter-coil spacings: 10m, 20m, 40m</li>
+                    <li>Operating frequencies: 6400 Hz, 1600 Hz, 400 Hz</li>
+                    <li>Depth of exploration varies with spacing and dipole mode</li>
+                </ul>
+            </div>
+
+            <div class="table-responsive">
+                <h3>EM-34 Depth of Exploration</h3>
+                <table>
+                    <tr>
+                        <th>Inter-coil Spacing (m)</th>
+                        <th>Horizontal Dipoles (m)</th>
+                        <th>Vertical Dipoles (m)</th>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td>7.5</td>
+                        <td>15</td>
+                    </tr>
+                    <tr>
+                        <td>20</td>
+                        <td>15</td>
+                        <td>30</td>
+                    </tr>
+                    <tr>
+                        <td>40</td>
+                        <td>30</td>
+                        <td>60</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-box">
+                    <h4>EM Classification</h4>
+                    <ul>
+                        <li><strong>Tilt-Angle Methods:</strong> Fixed vertical loop, AFMAG, VLF</li>
+                        <li><strong>Amplitude & Phase Methods:</strong> Compensator, Turam, Slingram</li>
+                        <li><strong>Magnetotelluric:</strong> Natural field comparison</li>
+                    </ul>
+                </div>
+                <div class="info-box">
+                    <h4>Good vs Bad Conductors</h4>
+                    <ul>
+                        <li><strong>Good conductor:</strong> Large real, small imaginary component</li>
+                        <li><strong>Bad conductor:</strong> Large imaginary, small real component</li>
+                        <li><strong>Medium conductor:</strong> Comparable quantities</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seismic Methods Tab -->
+        <div id="seismic" class="content-panel">
+            <h2>Seismic Methods</h2>
+            
+            <div class="method-card">
+                <h3>Overview</h3>
+                <p>Based on differences in elastic wave transmission velocity through geological formations. Includes refraction and reflection methods.</p>
+                
+                <h4>Wave Types:</h4>
+                <ol>
+                    <li><strong>P-waves:</strong> Compressional/Longitudinal/Primary waves</li>
+                    <li><strong>S-waves:</strong> Transverse/Shear/Secondary waves</li>
+                    <li><strong>L-waves:</strong> Surface waves</li>
+                </ol>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-box">
+                    <h4>Refraction Method</h4>
+                    <ul>
+                        <li>Studies travel times of refracted waves</li>
+                        <li>Used for shallow bedrock investigations</li>
+                        <li>Engineering and groundwater applications</li>
+                        <li>Basement features and salt domes</li>
+                    </ul>
+                </div>
+                <div class="info-box">
+                    <h4>Reflection Method</h4>
+                    <ul>
+                        <li>Studies arrival times of reflected waves</li>
+                        <li>Not blind to low-velocity layers</li>
+                        <li>Widely used for oil exploration</li>
+                        <li>Produces seismic sections</li>
+                    </ul>
+                </div>
+                <div class="info-box">
+                    <h4>Surface Wave Methods</h4>
+                    <ul>
+                        <li>SASW (Spectral Analysis)</li>
+                        <li>MASW (Multi-Channel Analysis)</li>
+                        <li>Models vertical shear-wave velocity</li>
+                        <li>Cost-effective Vs estimation</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <h3>Energy Sources</h3>
+                <ul>
+                    <li><strong>Explosives:</strong> Dynamite/gelatin in shot-holes</li>
+                    <li><strong>Weight dropping:</strong> For non-explosive surveys</li>
+                    <li><strong>Hammer blow:</strong> For very shallow investigations</li>
+                </ul>
+            </div>
+
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <h3>Seismological Investigations</h3>
+                        <span>+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <h4>Types of Studies:</h4>
+                        <ol>
+                            <li>Micro-earthquakes/Aftershock investigations</li>
+                            <li>Permanent seismic observatory recordings</li>
+                            <li>Microzonation studies (Seismic noise survey)</li>
+                            <li>Conventional/Advanced studies</li>
+                        </ol>
+                        <h4>Station Spacing Formula:</h4>
+                        <p>Station spacing = √(area of investigation / number of seismographs)</p>
+                        <p>Generally, spacing ≤ 2 × focal depth</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Geophysical Logging Tab -->
+        <div id="logging" class="content-panel">
+            <h2>Geophysical Logging</h2>
+            
+            <div class="method-card">
+                <h3>Multi-sensor Digital Logging System</h3>
+                <p>RG Prologger with various probes for comprehensive borehole investigations.</p>
+                
+                <h4>Available Probes:</h4>
+                <ul>
+                    <li><strong>ELXR:</strong> SP, Short normal resistivity, Long normal resistivity, Single point resistance</li>
+                    <li><strong>IMSC:</strong> Magnetic susceptibility and conductivity</li>
+                    <li><strong>GDDS:</strong> Low space density, High resolution density, Natural gamma</li>
+                    <li><strong>INPS:</strong> Chargeability measurements</li>
+                </ul>
+            </div>
+
+            <div class="warning-box">
+                <h3>Precautions</h3>
+                <ol>
+                    <li>Properly insert sonde near heads to prevent water entry</li>
+                    <li>Switch on earthing switch near winch for ELXR probe</li>
+                    <li>Ensure boreholes are filled with water/mud during logging</li>
+                    <li>Check depth counter display and cable connections</li>
+                </ol>
+            </div>
+
+            <div class="highlight-box">
+                <h3>Logging Procedure Steps</h3>
+                <ol>
+                    <li>Fix tripod and release cable through borehole center</li>
+                    <li>Switch ON console unit</li>
+                    <li>Select sonde type (ELXR/IMSC/GDDS/INPS)</li>
+                    <li>Check probe functioning on ground</li>
+                    <li>Lower probe to ground level and zero depth counter</li>
+                    <li>Begin logging from bottom to surface</li>
+                    <li>Process data using PCL2 and LogCAD software</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Survey Planning Tab -->
+        <div id="planning" class="content-panel">
+            <h2>Survey Planning</h2>
+            
+            <div class="flow-chart">
+                <h3>Comprehensive Planning Process</h3>
+                <div class="flow-item">Objectives Assessment</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-item">Literature Review</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-item">Method Selection</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-item">Scale & Density</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-item">Implementation</div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-box">
+                    <h4>Pre-field Requirements</h4>
+                    <ul>
+                        <li>Geological maps (preferably digital)</li>
+                        <li>Interpreted aero-geophysical maps</li>
+                        <li>Remote sensing images with structures</li>
+                        <li>Previous survey reports</li>
+                        <li>Rock physical property data</li>
+                    </ul>
+                </div>
+                <div class="info-box">
+                    <h4>Survey Design Factors</h4>
+                    <ul>
+                        <li>Target depth and dimensions</li>
+                        <li>Physical property contrasts</li>
+                        <li>Required resolution</li>
+                        <li>Available time and resources</li>
+                        <li>Environmental constraints</li>
+                    </ul>
+                </div>
+                <div class="info-box">
+                    <h4>Integration Strategy</h4>
+                    <ul>
+                        <li>Multiple geophysical methods</li>
+                        <li>Geological correlation</li>
+                        <li>Geochemical data integration</li>
+                        <li>Remote sensing inputs</li>
+                        <li>Previous exploration results</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="method-card">
+                <h3>Stage-wise Survey Implementation</h3>
+                <div class="table-responsive">
+                    <table>
+                        <tr>
+                            <th>Stage</th>
+                            <th>Scale</th>
+                            <th>Purpose</th>
+                            <th>Methods</th>
+                        </tr>
+                        <tr>
+                            <td>Stage I</td>
+                            <td>1:50,000 - 1:250,000</td>
+                            <td>Regional mapping</td>
+                            <td>Gravity, Magnetic</td>
+                        </tr>
+                        <tr>
+                            <td>Stage II</td>
+                            <td>1:10,000 - 1:25,000</td>
+                            <td>Target delineation</td>
+                            <td>All methods</td>
+                        </tr>
+                        <tr>
+                            <td>Stage III</td>
+                            <td>1:1,000 - 1:5,000</td>
+                            <td>Detailed exploration</td>
+                            <td>High-resolution surveys</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calibration Tab -->
+        <div id="calibration" class="content-panel">
+            <h2>Instrument Calibration Procedures</h2>
+            
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <h3>Gravimeter Calibration</h3>
+                        <span>+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <h4>CG-3/CG-5 Calibration Steps:</h4>
+                        <ol>
+                            <li>Power up with appropriate voltage (230V)</li>
+                            <li>Check fuse (0.375A)</li>
+                            <li>4-hour warm-up period</li>
+                            <li>48-hour stabilization period</li>
+                            <li>Temperature compensation adjustment (-0.1 to +0.1)</li>
+                            <li>24-hour drift measurement</li>
+                            <li>Calculate new drift correction</li>
+                            <li>Update drift constant</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <h3>Magnetometer Calibration</h3>
+                        <span>+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <h4>Calibration Requirements:</h4>
+                        <ul>
+                            <li>Factory calibrated on Orangeville line (Toronto)</li>
+                            <li>Maintained by Geological Survey of Canada</li>
+                            <li>Temperature compensation checks</li>
+                            <li>Tilt correction adjustments</li>
+                            <li>Base level correction for diurnal variations</li>
+                            <li>Tune to ±1000 nT of Earth's ambient field</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <h3>IP Equipment Calibration</h3>
+                        <span>+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <h4>Calibration Procedure:</h4>
+                        <ul>
+                            <li>Observe output waveform on oscilloscope</li>
+                            <li>Calibrate for desired amplitude and frequency</li>
+                            <li>Test output load using hot plates</li>
+                            <li>Use test jig for Vp, SP, chargeability parameters</li>
+                            <li>Calibrate to within ±1% of actual value</li>
+                            <li>Ensure transmitter frequency > receiver frequency</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <h3>General Calibration Best Practices</h3>
+                <ul>
+                    <li>Regular calibration schedule maintenance</li>
+                    <li>Documentation of all calibration activities</li>
+                    <li>Cross-check with known standards</li>
+                    <li>Environmental condition considerations</li>
+                    <li>Instrument-specific manufacturer guidelines</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all content panels
+            const panels = document.querySelectorAll('.content-panel');
+            panels.forEach(panel => panel.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected panel
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        function toggleAccordion(header) {
+            const item = header.parentElement;
+            const isActive = item.classList.contains('active');
+            
+            // Close all accordion items
+            document.querySelectorAll('.accordion-item').forEach(accItem => {
+                accItem.classList.remove('active');
+            });
+            
+            // Toggle current item
+            if (!isActive) {
+                item.classList.add('active');
+            }
+        }
+
+        // Search functionality
+        document.getElementById('searchBox').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const panels = document.querySelectorAll('.content-panel');
+            
+            if (searchTerm.length > 2) {
+                panels.forEach(panel => {
+                    const content = panel.textContent.toLowerCase();
+                    const elements = panel.querySelectorAll('h2, h3, h4, p, li, td');
+                    
+                    elements.forEach(el => {
+                        if (el.textContent.toLowerCase().includes(searchTerm)) {
+                            el.style.backgroundColor = '#ffeb3b';
+                        } else {
+                            el.style.backgroundColor = '';
+                        }
+                    });
+                });
+            } else {
+                // Clear highlights
+                panels.forEach(panel => {
+                    const elements = panel.querySelectorAll('*');
+                    elements.forEach(el => {
+                        el.style.backgroundColor = '';
+                    });
+                });
+            }
+        });
+
+        // Smooth scrolling for quick nav links
+        document.querySelectorAll('.quick-nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
